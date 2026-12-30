@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/RoomInfinity/Scenes/Main.unity
+    guid: 763c9d75ced74564d9714bcf9ec57f4d
+  - enabled: 1
+    path: Assets/RoomInfinity/Scenes/Help.unity
+    guid: 44906fb8bcd05e9459995f488beeba3f
+  - enabled: 1
+    path: Assets/RoomInfinity/Scenes/Info.unity
+    guid: dffea5c777019454fa82af31c4645a02
+  - enabled: 1
+    path: Assets/RoomInfinity/Scenes/Level.unity
+    guid: 0ee0fc49bb1694144af8acde0f360545
+  - enabled: 1
+    path: Assets/RoomInfinity/Scenes/Basement.unity
+    guid: f4935795e00e9214482329926a1b6aff
+  - enabled: 1
+    path: Assets/RoomInfinity/Scenes/Game.unity
+    guid: ea2cb94db41b75842bd4b03666d4945c
+  - enabled: 1
+    path: Assets/RoomInfinity/Scenes/Result.unity
+    guid: e9a7b727d5799a248b2a617482a4c2c9
+  m_configObjects: {}

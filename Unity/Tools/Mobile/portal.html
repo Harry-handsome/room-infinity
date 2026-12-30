@@ -1,0 +1,113 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>ROOM ∞ • 無限夢境</title>
+<style>
+*{box-sizing:border-box;touch-action:none;-webkit-touch-callout:none;user-select:none}
+body{margin:0;color:#fff7e4;background:#120f23;font:600 clamp(16px,4vw,21px)/1.5 "Microsoft JhengHei",sans-serif;overflow:hidden}
+canvas,#ui{position:fixed;inset:0;width:100%;height:100%}
+#ui{inset:max(12px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom));height:auto;width:auto;pointer-events:none;text-align:center}
+button,input{pointer-events:auto;border:1px solid #dfbd7e;box-shadow:0 3px 14px #0006,inset 0 0 0 3px #1b1627,inset 0 0 0 4px #93745665;color:#ffebbb;background:linear-gradient(110deg,#221b30,#302338,#171426);min-height:46px;font:inherit;border-radius:4px;padding:7px 13px;cursor:pointer}
+button:active,.sel{background:#786444}button.primary{background:linear-gradient(120deg,#103335,#164c50,#112b39);color:#fff6ca;border-color:#83decf}
+input{width:100%;user-select:text;background:#fff0ca;color:#261928;touch-action:manipulation}
+.deck,.panel,.bottom,header,#book{position:absolute;left:50%;transform:translateX(-50%);width:min(100%,520px)}
+.deck{bottom:2%;width:min(79%,370px);display:grid;gap:9px}
+h1{font:700 clamp(32px,8vw,48px)/1.25 serif;letter-spacing:.16em;margin:0;color:#fff0be;text-shadow:0 2px 4px #000,0 0 10px #201329,0 0 30px #1d1033}
+small{display:block;letter-spacing:.26em;color:#f0cf88;text-shadow:1px 2px 3px #000}
+.panel{top:50%;transform:translate(-50%,-50%);padding:22px 18px;border:1px solid #c8ab73;background:#100f20ed;display:grid;gap:13px;max-height:97%;overflow:auto;touch-action:pan-y}
+header,.bottom{padding:10px 9px;background:#100e21ed;border-block:1px solid #bb915d;font-size:.95em}
+header{top:0}.bottom{bottom:0}.row{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:7px}.row button{flex:1;padding:6px 4px}
+#pad{position:absolute;bottom:10%;left:4%;width:min(34vw,155px);aspect-ratio:1;pointer-events:auto;border:2px solid #d0af76;outline:1px dashed #ebc783;outline-offset:-9px;background:#140f26a8;border-radius:50%;display:grid;place-items:center}
+#cap{width:32%;height:32%;rotate:0deg;background:#eacf8d;box-shadow:0 0 12px #edc691;border-radius:50%}
+#act{position:absolute;bottom:14%;right:3%;width:49%;display:grid;gap:7px}
+#distance{padding:8px;background:#131126df;border-bottom:1px solid #cea96a}
+#book{top:50%;transform:translate(-50%,-50%);background:center/100% 100% no-repeat url(data:image/png;base64,DIARY_DATA);display:flex;align-items:center;justify-content:space-around;aspect-ratio:1.29;animation:open .28s ease-out;color:#391e12;font:600 clamp(15px,4vw,21px)/1.55 KaiTi,DFKai-SB,serif}
+#book div{width:38%;white-space:pre-line;margin-top:-7%}#book b{display:block;color:#872f22;margin-bottom:8px}
+@keyframes open{from{transform:translate(-50%,-50%) scaleX(.1)}}.shade{position:fixed;inset:0;background:#070619b8;pointer-events:auto}
+strong{color:#f6d598}p{margin:0;font-weight:500}
+@media(orientation:landscape) and (max-height:560px){body{font-size:15px}.deck{grid-template-columns:1fr 1fr}.deck h1,.deck small{grid-column:1/-1}#book{width:min(80%,420px);font-size:14px}#pad{width:90px}header,.bottom{padding:4px}.panel{gap:5px;padding:9px}}
+</style><canvas id="view"></canvas><div id="ui"></div>
+<audio id="music" loop preload="none" src="data:audio/wav;base64,MUSIC_DATA"></audio>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),ui=$('ui'),canvas=$('view'),gl=canvas.getContext('webgl',{alpha:false,antialias:true});
+if(!gl){ui.innerHTML='<div class="panel">請用支援 WebGL 的 Safari 或 Chrome 開啟。</div>';throw Error('WebGL')}
+function program(v,f){
+ const pr=gl.createProgram();
+ for(let [ty,src] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){
+ let sh=gl.createShader(ty);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(pr,sh)}
+ gl.bindAttribLocation(pr,0,'a');gl.bindAttribLocation(pr,1,'n');gl.bindAttribLocation(pr,2,'color');gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));return pr
+}
+const pr=program(`attribute vec3 a,n;attribute vec4 color;
+uniform vec3 eye,pos,size,rot,cam,tint;uniform vec4 paint;
+varying vec3 col,world,localPos; uniform float cloud,seconds;
+mat2 spin(float v){float s=sin(v),c=cos(v);return mat2(c,s,-s,c);}
+void main(){vec3 p=a*size,N=normalize(n);localPos=a;
+ if(cloud>.5&&color.a<.85){
+  float wave=seconds*4.1+a.x*9.+a.y*3.;
+  p.xy+=vec2(.087*sin(wave),.123*cos(wave*1.36))*color.a;
+ }
+p.xy=spin(rot.z)*p.xy;N.xy=spin(rot.z)*N.xy;
+p.yz=spin(rot.x)*p.yz;N.yz=spin(rot.x)*N.yz;
+p.xz=spin(rot.y)*p.xz;N.xz=spin(rot.y)*N.xz;
+world=p+pos;vec3 d=world-eye;d.xz=spin(cam.x)*d.xz;d.yz=spin(cam.y)*d.yz;
+gl_Position=vec4(d.x*cam.z,d.y*rotated,d.z*1.002-.065,d.z);
+vec3 L=normalize(vec3(-.25,3.55,.6)-world),V=normalize(eye-world);
+float l=.56+.39*max(0.,dot(N,L))+.16*max(0.,dot(N,normalize(vec3(.35,.68,-.45))));
+float spec=pow(max(0.,dot(N,normalize(L+V))),23.);
+vec3 pool=world-vec3(.85,1.64,1.43);
+vec3 light=tint*l+vec3(.81,.41,.15)/(1.+dot(pool,pool)*4.);
+col=paint.a>0.?paint.rgb*(paint.a>1.5?1.:l):mix(color.rgb*light+.13*spec,vec3(1.,.92,.69),color.a);
+if(cloud>.5){
+ col=color.rgb;
+ if(color.a<.85){
+  float rim=1.-max(0.,dot(N,V));
+  float warm=clamp(.62*rim*rim+.35*color.a+.12*sin(a.x*12.+a.y*5.+seconds*2.),0.,1.);
+  col=mix(col,vec3(1.,.227,.022),warm)+vec3(.13,.09,.045)*clamp(-a.z*3.,0.,1.);
+ }
+}
+}`.replace('rotated','scaleY').replace('attribute vec3','uniform float scaleY;attribute vec3'),`precision highp float;varying vec3 col,world,localPos; uniform float cloud,seconds; uniform float crack;
+void main(){if(crack>0. && (abs(world.x)>3.5||world.z>2.7)&&world.y>3.95-.16*abs(world.x)+.23*sin(world.x*6.)+.22*fract(world.x*3.5))discard;
+vec2 wood=vec2(localPos.x+localPos.z*.76,localPos.y+.32*localPos.z);
+ float swirl=sin(wood.y*36.+sin(wood.x*9.+wood.y*8.));
+ float grain=.98+.026*swirl+.026*sin(wood.y*244.+swirl*6.)+.049*fract(52.982*fract(dot(wood,vec2(112.317,13.51))));
+ gl_FragColor=vec4(col*(cloud>.5?1.:grain),1.);}`);
+const sky=program('attribute vec3 a;varying vec2 v;void main(){v=a.xy;gl_Position=vec4(a.xy,.9999,1.);}',`precision highp float;varying vec2 v;uniform float time;
+float hash(vec2 p){return fract(sin(dot(p,vec2(41.81,63.71)))*28198.);}
+float noise(vec2 p){vec2 q=floor(p),r=smoothstep(0.,1.,fract(p));return mix(mix(hash(q),hash(q+vec2(1,0)),r.x),mix(hash(q+vec2(0,1)),hash(q+1.),r.x),r.y);}
+void main(){vec2 p=v*vec2(2.2,5.)+time*.006;float m=noise(p)*.55+noise(p*2.51)*.3+noise(p*6.)*.15;
+vec3 c=mix(vec3(.044,.04,.143),vec3(.43,.32,.68),m)+vec3(.35,.22,.21)*exp(-abs(v.y)*3.);
+vec2 grid=v*vec2(32.,61.);c+=step(.79,hash(floor(grid)))*exp(-length(fract(grid)-.5)*16.);
+vec2 moon=(v-vec2(-.49,.61))*vec2(.57,1.);if(length(moon)<.088&&length(moon-vec2(.04,.02))>.077)c=vec3(1.,.94,.78);gl_FragColor=vec4(c,1.);}`);
+const U={};for(let k of 'eye pos size rot cam tint paint scaleY crack cloud seconds'.split(' '))U[k]=gl.getUniformLocation(pr,k);
+function buf(target,data){let g=gl.createBuffer();gl.bindBuffer(target,g);gl.bufferData(target,data,gl.STATIC_DRAW);return g}
+const quad=buf(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3])),models={};
+function mesh(id,verts,ids){models[id]=[buf(gl.ARRAY_BUFFER,verts),buf(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ids)),ids.length]}
+{
+ let b=Uint8Array.from(atob('MESH_DATA'),x=>x.charCodeAt(0)),dv=new DataView(b.buffer),i=0;
+ function next(){let v=dv.getUint32(i,true);i+=4;return v}
+ while(i<b.length){let len=b[i++],name=String.fromCharCode(...b.subarray(i,i+len));i+=len;let n=next(),k=next(),v=b.subarray(i,i+28*n);i+=28*n;let idx=new Uint16Array(k);for(let j=0;j<k;j++)idx[j]=next();mesh(name,v,idx)}
+}
+const {sin,cos,PI,abs,max,min,hypot}=Math;
+for(let round of [0,1]){
+ let v=[],idx=[];
+ if(!round){for(let i=0;i<3;i++)for(let sign of [-1,1]){
+ let start=v.length/7;for(let j=0;j<4;j++){let p=[0,0,0],n=[0,0,0];p[i]=sign*.5;n[i]=sign;p[(i+1)%3]=j%2-.5;p[(i+2)%3]=(j>>1)-.5;v.push(...p,...n,0)}
+ for(let k of [0,1,2,2,1,3])idx.push(k+start)}}
+ else for(let i=0;i<=12;i++)for(let j=0;j<=18;j++){
+ let a=i*PI/12,b=j*PI/9,n=[sin(a)*cos(b),cos(a),sin(a)*sin(b)];v.push(...n.map(x=>x/2),...n,0);
+ if(i*j){let k=i*19+j;idx.push(k,k-1,k-19,k-1,k-19,k-20)}}
+ mesh(round?'orb':'box',new Float32Array(v),idx)
+}
+const zero=[0,0,0],unit=[1,1,1];let bound='';
+function draw(id,p=zero,s=unit,color=0,roll=0,yaw=0,tilt=0){
+ let [v,b,n]=models[id];if(bound!==id){bound=id;gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);
+ gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,28,12);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,28,24)}
+ gl.uniform3fv(U.pos,p);gl.uniform3fv(U.size,s);gl.uniform3f(U.rot,tilt,yaw,roll);
+ gl.uniform4f(U.paint,((color>>16)&255)/255,((color>>8)&255)/255,(color&255)/255,color?(color>=0xf00000?2:1):0);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,0)
+}
+const box=(p,s,c,r=0)=>draw('FxBlock',p,s,c,r),orb=(p,s,c,r=0)=>draw('orb',p,s,c,r);
+function ring(x,y,z,r,c){for(let k=0;k<20;k++){let a=k*PI/10;box([x+cos(a)*r,y+sin(a)*r,z],[.029,r*.34,.03],c,a)}}
+function pet(x,y,z,face=1){
+ if(!['return','stairs','lost'].includes(mode))return;
+ gl.uniform1f(U.cloud,1);
+ draw('FxCloud',[x,y,z],unit,0,0,face==1?0:PI);
+ gl.uniform1f(U.cloud,0)
+}
