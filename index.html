@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>無限夢境 ROOM ∞</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="第一人稱解謎逃脫遊戲。電腦可以直接在瀏覽器玩，Android 手機可以下載安裝。">
+<meta property="og:title" content="無限夢境 ROOM ∞">
+<meta property="og:description" content="第一人稱解謎逃脫遊戲。電腦可以直接在瀏覽器玩，Android 手機可以下載安裝。">
+<meta property="og:image" content="https://harry-handsome.github.io/room-infinity/cover.jpg">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&text=%E7%84%A1%E9%99%90%E5%A4%A2%E5%A2%83&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#120D20;color:#F7ECD8;font:17px/1.65 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
+a{color:inherit;text-underline-offset:4px}
+a:focus-visible{outline:3px solid #72C8CA;outline-offset:3px}
+header,main{padding-inline:max(20px,calc(50vw - 560px))}
+header{min-height:min(64vh,560px);display:flex;flex-direction:column;justify-content:center;padding-block:56px 120px;background:linear-gradient(#120D2000 55%,#120D20),url(cover.jpg) 60% 40%/cover}
+h1{margin:0;font:900 clamp(56px,11vw,112px)/1.1 "Noto Serif TC","Microsoft JhengHei",serif;letter-spacing:.06em;color:#FFEEB7;text-shadow:0 3px 22px #120D20}
+header p{margin:14px 0 0;max-width:22em;text-wrap:balance;font-size:19px;text-shadow:0 1px 8px #120D20,0 0 3px #120D20}
+.play{display:grid;grid-template-columns:1fr 1fr;margin-top:-72px;border-radius:14px;overflow:hidden}
+.play div{padding:34px 36px 36px;display:flex;flex-direction:column;align-items:flex-start}
+.pc{background:#33265F}.phone{background:#F3B75B;color:#1F1230}
+h2{margin:0;font-size:27px;line-height:1.3}
+.play p{margin:8px 0 0}
+.go{margin:22px 0;padding:13px 30px;border-radius:9px;font-size:20px;font-weight:700;text-decoration:none;background:#F3B75B;color:#1F1230}
+.phone .go{background:#1F1230;color:#FFEEB7}
+.go:hover{filter:brightness(1.12)}
+.play .small{margin-top:auto;font-size:16px}
+ol{margin:0;padding-left:1.3em;font-size:16px}
+.touch{display:none}
+section h2{margin:64px 0 10px}
+.files a{display:grid;grid-template-columns:11em 1fr auto;gap:4px 24px;align-items:baseline;padding:17px 4px;border-top:1px solid #43356A;text-decoration:none}
+.files a:last-child{border-bottom:1px solid #43356A}
+.files a:hover{background:#1F1838}
+.files b{font-size:19px;color:#FFEEB7;text-decoration:underline;text-decoration-thickness:1px}
+.files i{font-style:normal;font-variant-numeric:tabular-nums}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;padding-bottom:72px}
+.keys h2{grid-column:1/-1}
+.keys h3{margin:8px 0 6px;font-size:19px;color:#F3B75B}
+dl{margin:0;display:grid;grid-template-columns:7em 1fr;gap:5px 14px}
+dt{font-weight:700}dd{margin:0}
+@media(max-width:760px){
+ header{min-height:52vh;padding-block:40px 104px;background:linear-gradient(#120D2055,#120D20B0 55%,#120D20),url(cover.jpg) 72% 40%/cover}
+ .play,.keys{grid-template-columns:1fr}
+ .play div{padding:26px 22px 28px}
+ .go{align-self:stretch;text-align:center}
+ .files a{grid-template-columns:1fr auto}.files span{grid-row:2;grid-column:1/-1}
+}
+@media(pointer:coarse){.phone{order:-1}.touch{display:block;font-weight:700}}
+</style>
+</head>
+<body>
+<header>
+<h1>無限夢境</h1>
+<p>ROOM ∞　第一人稱解謎逃脫遊戲。從地下室找線索、解機關，撐過三個夜晚，再穿過雲路逃出夢境。</p>
+</header>
+<main>
+<div class="play">
+<div class="pc">
+<h2>在電腦上玩</h2>
+<p>用 Chrome 或 Edge 打開，不用安裝。第一次載入約 20 MB。</p>
+<p class="touch">這個版本要用鍵盤和滑鼠，請在電腦上打開。</p>
+<a class="go" href="play/">開始玩</a>
+<p class="small">想要更好的畫面，可以<a href="https://github.com/Harry-handsome/room-infinity/releases/latest/download/RoomInfinity-Windows.zip">下載 Windows 版（47 MB）</a>。解壓縮後，按兩下 Room.exe。</p>
+</div>
+<div class="phone">
+<h2>在 Android 手機上玩</h2>
+<p>Android 8.0 以上，把手機橫著拿。iPhone 不能安裝。</p>
+<a class="go" href="https://github.com/Harry-handsome/room-infinity/releases/latest/download/RoomInfinity.apk">下載安裝檔（25 MB）</a>
+<ol><li>下載完，點開這個檔案。</li><li>手機詢問時，允許瀏覽器安裝 App。</li><li>裝好後打開「無限夢境」。</li></ol>
+</div>
+</div>
+<section class="files">
+<h2>其他檔案</h2>
+<a href="https://github.com/Harry-handsome/room-infinity/releases/latest/download/RoomInfinity-UnityProject.zip"><b>Unity 專案</b><span>電腦版和手機版共用，用 Unity 6000.7.1f1 開啟</span><i>25 MB</i></a>
+<a href="https://github.com/Harry-handsome/room-infinity/releases/latest/download/RoomInfinity-Slides.pdf"><b>簡報</b><span>PDF，共 8 頁</span><i>2.5 MB</i></a>
+<a href="https://github.com/Harry-handsome/room-infinity/releases/latest/download/RoomInfinity-Script.docx"><b>講稿</b><span>Word，依簡報分 8 段，約 4 分鐘</span><i>4 KB</i></a>
+</section>
+<section class="keys">
+<h2>操作方式</h2>
+<div><h3>電腦</h3><dl><dt>WASD</dt><dd>移動</dd><dt>滑鼠</dt><dd>轉頭</dd><dt>F</dt><dd>互動</dd><dt>E</dt><dd>點燈，趕走夢魘</dd><dt>N、H</dt><dd>筆記、提示</dd><dt>空白鍵、R</dt><dd>在雲路上跳躍、回頭看</dd><dt>Esc</dt><dd>放開滑鼠</dd></dl></div>
+<div><h3>手機</h3><dl><dt>左下搖桿</dt><dd>移動</dd><dt>右側滑動</dt><dd>轉頭</dd><dt>互動</dt><dd>撿東西、開門、看機關</dd><dt>點燈</dt><dd>走近書桌時出現，趕走夢魘</dd><dt>跳、回頭</dt><dd>只在雲路上出現</dd></dl></div>
+</section>
+</main>
+</body>
+</html>

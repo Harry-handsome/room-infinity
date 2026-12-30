@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>無限夢境 ROOM ∞</title>
+<link rel="icon" href="icon.png">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#120D20;color:#F7ECD8;font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+.load{position:fixed;inset:0;background:#120D20 url(cover.jpg) center/cover no-repeat;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:0 0 0 max(24px,7vw);transition:opacity .7s}
+.load h1{font-family:"Noto Serif TC","Microsoft JhengHei",serif;font-size:clamp(40px,7vw,92px);letter-spacing:.08em;line-height:1.2;margin:0}
+.load p{margin:0;font-size:clamp(16px,1.6vw,21px);line-height:1.6;text-shadow:0 1px 4px #120D20}
+.load .gold{color:#F3B75B}
+.bar{width:min(420px,80vw);height:6px;border-radius:3px;background:#43356A;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#F3B75B;transition:width .25s}
+.done{opacity:0;pointer-events:none}
+form{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,7,20,.78)}
+form[hidden]{display:none}
+form div{width:min(520px,88vw);box-sizing:border-box;padding:32px;border-radius:12px;background:#1F1838;display:flex;flex-direction:column;gap:18px}
+label{font-size:22px;font-weight:700}
+input{font:inherit;font-size:22px;padding:12px 14px;border:2px solid #8E7BB5;border-radius:8px;background:#F7ECD8;color:#1F1838}
+button{font:inherit;font-size:20px;font-weight:700;padding:12px;border:0;border-radius:8px;background:#F3B75B;color:#1F1838;cursor:pointer}
+input:focus-visible,button:focus-visible{outline:3px solid #72C8CA;outline-offset:2px}
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1" aria-label="無限夢境遊戲畫面"></canvas>
+<div class="load" id="load"><h1>無限夢境</h1><p class="gold">ROOM ∞　第一人稱解謎逃脫遊戲</p><div class="bar"><i id="bar"></i></div><p id="note" role="status">正在載入…</p></div>
+<form id="ask" hidden><div><label for="nick">你還記得自己的名字嗎？</label><input id="nick" maxlength="20" autocomplete="off" placeholder="請輸入暱稱，1 至 20 個字"><button>確認</button></div></form>
+<script>
+var $=function(id){return document.getElementById(id)},canvas=$('unity-canvas'),store={},game;
+function show(part,text){$('bar').style.width=Math.round(part*100)+'%';if(text)$('note').textContent=text;}
+function fail(why){show(0,'遊戲沒有載入成功。請改用最新版的 Chrome 或 Edge 再開一次。（'+why+'）');}
+function script(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){no(new Error(src))};document.body.appendChild(s);});}
+// The packed copy keeps the game in plain script files, so the page also opens with a double click.
+function pieces(list){store.list=list;}
+function piece(name,i,text){
+ var raw=atob(text),bytes=new Uint8Array(raw.length);
+ for(var k=0;k<raw.length;k++)bytes[k]=raw.charCodeAt(k);
+ (store[name]=store[name]||[])[i]=bytes;
+}
+async function unpack(){
+ var jobs=[],done=0,urls={};
+ for(var name in store.list)for(var i=0;i<store.list[name];i++)jobs.push('game/'+name+i+'.js');
+ var total=jobs.length;
+ async function work(){while(jobs.length){await script(jobs.shift());show(++done/total*.7);}}
+ await Promise.all([work(),work(),work()]);
+ show(.72,'正在展開夢境…');
+ for(var name in store.list){
+  var stream=new Blob(store[name]).stream().pipeThrough(new DecompressionStream('gzip'));
+  var type={wasm:'application/wasm',framework:'text/javascript'}[name]||'application/octet-stream';
+  urls[name]=URL.createObjectURL(new Blob([await new Response(stream).arrayBuffer()],{type:type}));store[name]=null;
+ }
+ await script('game/loader.js');
+ return {dataUrl:urls.data,frameworkUrl:urls.framework,codeUrl:urls.wasm};
+}
+async function plain(){
+ await script('Build/WebBuild.loader.js');
+ return {dataUrl:'Build/WebBuild.data',frameworkUrl:'Build/WebBuild.framework.js',codeUrl:'Build/WebBuild.wasm'};
+}
+async function begin(){
+ var packed=true;
+ try{await script('game/list.js');}catch(e){packed=false;}
+ var config=packed?await unpack():await plain();
+ config.streamingAssetsUrl='StreamingAssets';config.companyName='ROOM';config.productName='Dream';config.productVersion='1.0';
+ // Very large windows are drawn with about as many pixels as a 1080p screen, so they stay smooth.
+ config.devicePixelRatio=Math.min(window.devicePixelRatio||1,1.25,Math.max(.6,Math.sqrt(2.3e6/(innerWidth*innerHeight))));
+ config.showBanner=function(text,type){if(type==='error')fail(text);else console.warn(text);};
+ show(.8,'快要睡著了…');
+ game=await createUnityInstance(canvas,config,function(p){show(.8+.2*p);});
+ $('load').classList.add('done');canvas.focus();
+}
+// The game opens this box for the nickname, because Chinese input needs a real text field.
+function roomAskName(old){$('ask').hidden=false;$('nick').value=old;$('nick').focus();}
+$('ask').addEventListener('submit',function(e){e.preventDefault();$('ask').hidden=true;canvas.focus();game.SendMessage('Canvas','NameTyped',$('nick').value);});
+['keydown','keyup','keypress'].forEach(function(k){$('ask').addEventListener(k,function(e){e.stopPropagation();});});
+// A browser may refuse to hold the mouse, for example right after Esc. That must not stop the game, and the next click asks again.
+var hold=canvas.requestPointerLock,release=document.exitPointerLock,want=false;
+if(hold){
+ canvas.requestPointerLock=function(o){want=true;var p=hold.call(canvas,o);return p&&p.catch?p.catch(function(){}):p;};
+ document.exitPointerLock=function(){want=false;return release.call(document);};
+ document.addEventListener('pointerlockchange',function(){if(!document.pointerLockElement)want=false;});
+ canvas.addEventListener('mousedown',function(){if(want&&!document.pointerLockElement)canvas.requestPointerLock();});
+}
+canvas.addEventListener('contextmenu',function(e){e.preventDefault();});
+begin().catch(function(e){fail(e.message);});
+</script>
+</body>
+</html>

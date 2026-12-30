@@ -1,0 +1,1 @@
+pieces({"framework":1,"wasm":1,"data":2})
