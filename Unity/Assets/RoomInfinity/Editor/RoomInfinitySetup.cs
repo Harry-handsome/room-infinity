@@ -26,8 +26,8 @@ public static class RoomInfinitySetup {
   }
   graphics.ApplyModifiedPropertiesWithoutUndo();
   AssetDatabase.SaveAssets();
-  // Every page is one upright 960 x 1280 picture.
-  PlayerSettings.defaultScreenWidth=PlayerSettings.defaultWebScreenWidth=960;PlayerSettings.defaultScreenHeight=PlayerSettings.defaultWebScreenHeight=1280;
+  // Computers and browsers show every page as one 1280 x 960 picture. Phones are upright, see Phone().
+  PlayerSettings.defaultScreenWidth=PlayerSettings.defaultWebScreenWidth=1280;PlayerSettings.defaultScreenHeight=PlayerSettings.defaultWebScreenHeight=960;
   PlayerSettings.SplashScreen.backgroundColor=new Color(.09f,.055f,.19f);
   PlayerSettings.fullScreenMode=FullScreenMode.Windowed;Phone();
   PlayerSettings.productName=EditorUserBuildSettings.activeBuildTarget==BuildTarget.StandaloneWindows64?"Room Infinity PC":"無限夢境";

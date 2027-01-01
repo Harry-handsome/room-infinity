@@ -180,7 +180,10 @@ public class StudyView:MonoBehaviour {
   }
   if(n<4)lamp.localPosition=new Vector3(.85f,1.21f,1.43f);
  }
+ // How far the island stands to the right of the middle on the wide title page, in layout units.
+ public float aside;
  public void Frame(bool game){
+  bool tall=Stage.Upright;
   var view=Stage.View;var safe=Stage.Area;float k=Stage.Unit;
   var cam=room.eye;
   var r=GameSession.Run;
@@ -190,19 +193,19 @@ public class StudyView:MonoBehaviour {
   zoom=Mathf.MoveTowards(zoom,close?1:0,Time.unscaledDeltaTime*1.12f);
   foreach(var hit in dialHits)hit.enabled=Ready&&p==3&&r!=null&&r.Editable;
   float z=Mathf.SmoothStep(0,1,zoom);
-  Vector3 target=p==1?new Vector3(.74f,2.56f,3.38f):p==2?new Vector3(-.18f,1.39f,1.03f):new Vector3(2.95f,1.66f,3.55f);
+  Vector3 target=p==1?new Vector3(tall?.74f:.62f,2.56f,3.38f):p==2?new Vector3(-.18f,1.39f,1.03f):new Vector3(2.95f,1.66f,3.55f);
   Vector3 eye=p==2?new Vector3(-.18f,2.85f,-1.12f):target-Vector3.forward*2;
-  float height=Mathf.Lerp(game?3.5f:12.35f,p==2?4.25f:p==1?3.45f:2.15f,z);
+  float height=Mathf.Lerp(game?3.5f:12.35f,p==2?tall?4.25f:3.7f:p==1?tall?3.45f:2.9f:tall?2.15f:2.05f,z);
   if(walking){height=Mathf.Lerp(3.5f,4.85f,z);eye.z-=.7f;}
   bool island=!game||previous==1;
-  if(island&&!game)height=15.2f;
+  if(island&&!game)height=tall?15.2f:12.2f;
   var origin=island?new Vector3(0,3.4f,-9.45f):overview;
   var pos=Vector3.Lerp(game?walkPos:origin,eye,z);
   var center=Vector3.Lerp(new Vector3(0,2.05f,3.5f),target,z);
-  float span=height*view.height/(1280*k);
-  float shift=(safe.center.y-view.center.y+Mathf.Lerp(game?-46:22,game?p==2?70:58:70,z)*k)/view.height;
+  float span=height*view.height/(Stage.High*k);
+  float shift=(safe.center.y-view.center.y+Mathf.Lerp(game?-46:22,!tall?36:game?p==2?70:58:70,z)*k)/view.height;
   cam.fieldOfView=2*Mathf.Atan(span/(2*Vector3.Distance(center,pos)))*Mathf.Rad2Deg;
-  cam.transform.position=pos+Vector3.forward*through*3.1f-Vector3.right*(safe.center.x-view.center.x)*span/view.height;
+  cam.transform.position=pos+Vector3.forward*through*3.1f-Vector3.right*(safe.center.x-view.center.x+aside*k)*span/view.height;
   cam.transform.rotation=Quaternion.LookRotation(center-pos)*Quaternion.Euler(Mathf.Atan(shift*span/Vector3.Distance(center,pos))*Mathf.Rad2Deg,0,0);
   if(game){
    cam.nearClipPlane=.045f;

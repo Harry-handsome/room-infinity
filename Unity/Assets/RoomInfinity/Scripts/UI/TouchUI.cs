@@ -5,11 +5,14 @@ using static GameSession;
 // Everything the interface does differently on a phone.
 public partial class DreamUI {
  TouchDeck deck;
- // Height of the page in layout units. Menus are always one 960 x 1280 page. The title and the rooms use all of a taller phone.
- float Tall=>scene=="Main"||scene=="Game"||scene=="Basement"?Stage.Area.height/Stage.Unit:1280;
+ // Height of the page in layout units. Menus are always one page of the standard size. The title and the rooms use all of a taller phone.
+ float Tall=>scene=="Main"||scene=="Game"||scene=="Basement"?Stage.Area.height/Stage.Unit:Stage.High;
  float Unit=>Stage.Unit;
+ // Picks the place or size for the upright phone page or for the wide computer page.
+ static float By(float upright,float wide)=>Stage.Upright?upright:wide;
+ static int By(int upright,int wide)=>Stage.Upright?upright:wide;
  // Keeps the distance to the nearest screen edge on taller screens.
- float Edge(float y){float more=(Tall-1280)/2;return y>300?y+more:y<-300?y-more:y;}
+ float Edge(float y){float more=(Tall-Stage.High)/2;return y>300?y+more:y<-300?y-more:y;}
  // Removes key names from texts.
  static string Plain(string s)=>!Keys.Touch?s:Regex.Replace(s,@"\[ (?:F|E|1|2|Enter) \]\s*|\s{2}[NHQ]$|^F\s{2,}","").TrimEnd();
  static readonly string[] TouchTips={

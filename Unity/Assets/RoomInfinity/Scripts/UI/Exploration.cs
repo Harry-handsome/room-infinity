@@ -39,25 +39,28 @@ public partial class DreamUI {
  bool chase,ending;
  static readonly string[] verbs={"拾取鑰匙","拾起殘頁","拾起殘頁","查看掛鐘","檢查書桌","檢查門鎖","開門"};
  GameObject keyRow;
+ // Height of the line of keys, and of the track on the cloud road.
+ float KeysY=>By(-596,-428);
+ float RailY=>By(574,430);
  // One line of keyboard keys and what they do. Phones have buttons instead.
  void KeyRow(float y,params string[] pairs){
   if(Keys.Touch)return;
   float Cap(string s)=>Mathf.Max(44,s.Length*(s[0]<128?15:24)+22);
   float width=-26;for(int i=0;i<pairs.Length;i+=2)width+=Cap(pairs[i])+8+pairs[i+1].Length*25+26;
-  var row=Pic("Plate",0,y,Mathf.Min(944,width+64),70);keyRow=row.gameObject;float x=-width/2;
+  var row=Pic("Plate",0,y,Mathf.Min(By(944,1240),width+64),70);keyRow=row.gameObject;float x=-width/2;
   for(int i=0;i<pairs.Length;i+=2){
    float w=Cap(pairs[i]);var cap=Pic("KeyCap",x+w/2,0,w,44,row.transform);var t=Ink(Label(pairs[i],2,22,0,w,40,cap.transform));t.fontStyle=FontStyle.Bold;x+=w+8;
    float n=pairs[i+1].Length*25;Label(pairs[i+1],0,24,x+n/2,n+20,40,row.transform).color=Cream;x+=n+26;
   }
  }
  void Controls(bool running){
-  if(running){KeyRow(-596,"WASD","移動","空白鍵","跳躍","R","回頭看");controlHint=Label("",-596,29);return;}
-  KeyRow(-596,"WASD","移動","F","互動","E","點燈","N","筆記","H","提示","Esc","游標");
-  controlHint=Label("",-596,29);
+  if(running){KeyRow(KeysY,"WASD","移動","空白鍵","跳躍","R","回頭看");controlHint=Label("",KeysY,29);return;}
+  KeyRow(KeysY,"WASD","移動","F","互動","E","點燈","N","筆記","H","提示","Esc","游標");
+  controlHint=Label("",KeysY,29);
   var dot=Pic("Gem",0,0,14,14);dot.color=new Color(1,1,1,.8f);
-  Veil(0,402,760,84,.72f);hintLine=Label("",402,37,0,900);hintLine.font=titleFont;
+  float hintY=By(402,-340);Veil(0,hintY,By(760,900),84,.72f);hintLine=Label("",hintY,37,0,900);hintLine.font=titleFont;
   // A phone shows a button for the lamp, so there the line only sits under the hint.
-  float lampY=Keys.Touch?232:-522;lampLine=Label("",lampY,33);lampLine.color=new Color(1,.84f,.5f);
+  float lampY=Keys.Touch?232:-270;lampLine=Label("",lampY,33);lampLine.color=new Color(1,.84f,.5f);
   use=Btn("靠近",-281,Interact,0,380,true);verb=use.GetComponentInChildren<Text>();shown=-2;
   RefreshPrompt();
  }
@@ -71,11 +74,11 @@ public partial class DreamUI {
   if(id>=0){
    var point=room.eye.WorldToScreenPoint(hunt.target+Vector3.up*(id==1||id==2?.28f:.16f));
    var at=Stage.Spot(point);
-   if(point.z<.04f||Mathf.Abs(at.x)>480||Mathf.Abs(at.y)>Tall/2)id=-1;
+   if(point.z<.04f||Mathf.Abs(at.x)>Stage.Wide/2||Mathf.Abs(at.y)>Tall/2)id=-1;
    else {
     // The clock face has to stay readable, so its button sits below it.
     if(id==3)at=Stage.Spot(room.eye.WorldToScreenPoint(hunt.target+Vector3.down*.98f));
-    ((RectTransform)use.transform).anchoredPosition=new Vector2(Mathf.Clamp(at.x,-262,262),Mathf.Clamp(at.y,id==3?-330:-262,190));
+    ((RectTransform)use.transform).anchoredPosition=new Vector2(Mathf.Clamp(at.x,-By(262,425),By(262,425)),Mathf.Clamp(at.y,id==3?By(-330,-210):By(-262,-190),190));
    }
   }
   if(id==shown)return;
@@ -132,8 +135,8 @@ public partial class DreamUI {
   if(distanceLine){
    var road=hunt.Road;float end=road.End;
    distanceLine.text=$"出口  {Mathf.Max(0,end-hunt.progress):0} m";
-   youPip.anchoredPosition=new Vector2(-360+720*Mathf.Clamp01(hunt.progress/end),Edge(574)+5*Mathf.Abs(Mathf.Sin(Time.unscaledTime*6)));
-   foePip.anchoredPosition=new Vector2(-360+720*Mathf.Clamp((hunt.progress-hunt.gap)/end,-.09f,1),Edge(574));foePip.localScale=Vector3.one*(1+.12f*Mathf.Sin(Time.unscaledTime*9));
+   youPip.anchoredPosition=new Vector2(-360+720*Mathf.Clamp01(hunt.progress/end),Edge(RailY)+5*Mathf.Abs(Mathf.Sin(Time.unscaledTime*6)));
+   foePip.anchoredPosition=new Vector2(-360+720*Mathf.Clamp((hunt.progress-hunt.gap)/end,-.09f,1),Edge(RailY));foePip.localScale=Vector3.one*(1+.12f*Mathf.Sin(Time.unscaledTime*9));
   }
  }
  IEnumerator Dawn(){
@@ -147,15 +150,15 @@ public partial class DreamUI {
  void RetryClouds(){Run.RetryChase();hunt.RestartChase();Draw();}
  void StairsUI(){
   if(hunt.mode==Hunt.Mode.Caught){
-   var bar=Pic("Plate",0,505,760,170);Pic("PipFoe",-278,0,104,104,bar.transform).gameObject.AddComponent<Drift>().pulse=.10f;Pic("PipFoe",278,0,104,104,bar.transform).gameObject.AddComponent<Drift>().pulse=.10f;
+   var bar=Pic("Plate",0,By(505,372),760,170);Pic("PipFoe",-278,0,104,104,bar.transform).gameObject.AddComponent<Drift>().pulse=.10f;Pic("PipFoe",278,0,104,104,bar.transform).gameObject.AddComponent<Drift>().pulse=.10f;
    Title("被夢魘抓住了",0,64,0,460,bar.transform).color=new Color(1,.80f,.42f);
-   Btn("從雲路起點重來    [ Enter ]",-436,RetryClouds,0,760,true,"IconRetry");
-   Btn("回首頁",-556,Home,0,416,false,"IconHome");return;
+   Btn("從雲路起點重來    [ Enter ]",By(-436,-400),RetryClouds,By(0,-190),By(760,660),true,"IconRetry");
+   Btn("回首頁",By(-556,-400),Home,By(0,350),By(416,360),false,"IconHome");return;
   }
-  Pic("Plate",0,566,934,130);Pic("Track",0,574,820,40);
-  Pic("PipGate",396,580,84,84);foePip=Pic("PipFoe",-425,574,70,70).rectTransform;youPip=Pic("PipYou",-360,574,62,62).rectTransform;
-  distanceLine=Label("",528,28,0,500,50);
-  float adviceY=Keys.Touch?440:-512;Veil(0,adviceY,1000,130,.74f);Label("裂開的雲是捷徑，但撐不了多久。\n繞遠路比較穩，也比較慢。",adviceY,32).color=new Color(1,.90f,.66f);
+  Pic("Plate",0,RailY-8,By(934,1000),By(130,122));Pic("Track",0,RailY,820,40);
+  Pic("PipGate",396,RailY+6,84,84);foePip=Pic("PipFoe",-425,RailY,70,70).rectTransform;youPip=Pic("PipYou",-360,RailY,62,62).rectTransform;
+  distanceLine=Label("",RailY-By(46,42),28,0,500,50);
+  float adviceY=Keys.Touch?440:-322;Veil(0,adviceY,1000,130,.74f);Label("裂開的雲是捷徑，但撐不了多久。\n繞遠路比較穩，也比較慢。",adviceY,32).color=new Color(1,.90f,.66f);
   Controls(true);
  }
 }

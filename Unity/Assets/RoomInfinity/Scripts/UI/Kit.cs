@@ -108,6 +108,8 @@ public sealed class Curtain:MonoBehaviour {
   while(shut>0){shut=Mathf.Max(0,shut-Mathf.Min(.05f,Time.unscaledDeltaTime)*2.4f);Pose();if(shut<.35f)moving=false;yield return null;}
   moving=false;
  }
+ // Takes the night title away early, when a pop-up or the notebook opens over it.
+ public static void Hush(){if(only)only.card.gameObject.SetActive(false);}
  public static void Announce(string night,string name){var c=Get();c.StartCoroutine(c.Show(night,name));}
  IEnumerator Show(string night,string name){
   while(shut>.3f)yield return null;

@@ -89,11 +89,12 @@ public partial class DreamUI {
   cellar["Latch"].SetParent(cellar["CellDoor"],false);
   cellar["CellDoor"].position=new Vector3(-.85f,0,-1.42f);
   stone.SetVector("_Seat",new Vector4(chair.x,chair.y,0,0));
-  Pic("Plate",0,574,934,116);caption=Title("",574,42,-110,640);caption.alignment=TextAnchor.MiddleLeft;
-  Round("放棄","IconLeave",398,574,82,Home);
-  Veil(0,462,1000,112,.74f);objective=Label("",462,36,0,880,100);objective.font=titleFont;
-  KeyRow(-596,"WASD","移動","滑鼠","轉頭","F","互動","Esc","游標");
-  float helpY=Keys.Touch?378:-596;Veil(0,helpY,900,74,.6f);controls=Label("",helpY,30);controls.color=new Color(1,.96f,.87f,.86f);if(keyRow)keyRow.transform.SetAsLastSibling();
+  float barY=By(574,420),aimY=By(462,322);
+  Pic("Plate",0,barY,By(934,1252),By(116,104));caption=Title("",barY,42,By(-110,-250),640);caption.alignment=TextAnchor.MiddleLeft;
+  Round("放棄","IconLeave",By(398,560),barY,By(82,76),Home);
+  Veil(0,aimY,By(1000,1200),By(112,92),.74f);objective=Label("",aimY,36,0,By(880,1100),100);objective.font=titleFont;
+  KeyRow(KeysY,"WASD","移動","滑鼠","轉頭","F","互動","Esc","游標");
+  float helpY=Keys.Touch?378:KeysY;Veil(0,helpY,900,74,.6f);controls=Label("",helpY,30);controls.color=new Color(1,.96f,.87f,.86f);if(keyRow)keyRow.transform.SetAsLastSibling();
   var dot=Pic("Gem",0,0,14,14);dot.color=new Color(1,1,1,.8f);
   marker=Pic("Plate",0,79,420,92).rectTransform;
   verb=Label("",0,34,0,400,75,marker);verb.font=titleFont;verb.color=new Color(1,.93f,.74f);
@@ -231,7 +232,7 @@ public partial class DreamUI {
   marker.gameObject.SetActive(prompt!=""&&(pt.z>.04f||dragging));
   if(marker.gameObject.activeSelf){
    verb.text=Plain("[ F ]   "+prompt);
-   var at=Stage.Spot(pt);marker.anchoredPosition=new Vector2(Clamp(at.x,-255,255),Clamp(at.y,-250,250));
+   var at=Stage.Spot(pt);marker.anchoredPosition=new Vector2(Clamp(at.x,-By(255,410),By(255,410)),Clamp(at.y,-By(250,300),By(250,210)));
   }
  }
 }

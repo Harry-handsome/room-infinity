@@ -1,15 +1,17 @@
 # 無限夢境 ROOM ∞
 
-第一人稱解謎逃脫遊戲，用 Unity 6 和 C# 製作。直式畫面，可以在 Windows 電腦和 Android 手機上玩。
+第一人稱解謎逃脫遊戲，用 Unity 6 和 C# 製作。電腦版和網頁版是橫式畫面，Android 手機版是直式畫面。
 
-## 下載來玩
+## 玩遊戲
 
-到 [Releases](https://github.com/Harry-handsome/room-infinity/releases/latest) 下載：
+用電腦的 Chrome 或 Edge 打開[網頁版](https://harry-handsome.github.io/room-infinity/play/)就能玩，不用安裝。
+
+其他版本到 [Releases](https://github.com/Harry-handsome/room-infinity/releases/latest) 下載：
 
 | 檔案 | 用途 |
 |---|---|
-| `RoomInfinity.apk` | Android 手機安裝檔，需要 Android 8.0 以上 |
-| `RoomInfinity-Windows.zip` | Windows 版，解壓縮後開 `Room.exe` |
+| `RoomInfinity.apk` | Android 手機安裝檔（直式），需要 Android 8.0 以上 |
+| `RoomInfinity-Windows.zip` | Windows 版（橫式），解壓縮後開 `Room.exe` |
 | `RoomInfinity-Slides.pdf` | 簡報 |
 | `RoomInfinity-Script.docx` | 講稿 |
 
@@ -23,7 +25,7 @@
 | `Unity/Assets/RoomInfinity/Resources` | 介面圖片、字型、音效、特效 |
 | `Unity/Assets/RoomInfinity/Editor` | 建置 Windows、Android、網頁版的程式 |
 | `Unity/Tools` | 製作模型、音效和檢查題目用的小工具 |
-| `index.html`、`play` | 下載網頁和網頁版遊戲（網頁版還是較早的橫式版本） |
+| `index.html`、`play` | 下載網頁和網頁版遊戲 |
 
 ## 用 Unity 開啟
 

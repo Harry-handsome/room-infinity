@@ -1,1 +1,1 @@
-pieces({"framework":1,"wasm":1,"data":2})
+pieces({"framework":1,"wasm":1,"data":3})

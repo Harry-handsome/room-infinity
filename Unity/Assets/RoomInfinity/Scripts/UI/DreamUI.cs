@@ -47,7 +47,7 @@ public partial class DreamUI:MonoBehaviour {
   font=Resources.Load<Font>("Fonts/Dream");titleFont=Resources.Load<Font>("Fonts/DreamTitle");
   typed=Name;born=Time.unscaledTime+(Curtain.Busy?.22f:0);Scale();
   if(scene=="Basement"){LoadVault();return;}
-  study=gameObject.AddComponent<StudyView>();study.Setup(room);StudyView.Score(scene=="Result");
+  study=gameObject.AddComponent<StudyView>();study.Setup(room);study.aside=scene=="Main"?By(0,235):0;StudyView.Score(scene=="Result");
   if(scene!="Game"){display=PuzzleGenerator.Generate(Difficulty.Easy,17);study.Sync(display,true);}
   
 
@@ -241,7 +241,7 @@ public partial class DreamUI:MonoBehaviour {
  IEnumerator Stardust(RectTransform p,int j){
   while(p){
    float age=Time.unscaledTime*.23f+j*.618f;
-   p.anchoredPosition=new Vector2(((j*421)%920)-460+32*Mathf.Sin(age*5),Mathf.Repeat(age,1)*1350-675);
+   int across=(int)Stage.Wide-40;p.anchoredPosition=new Vector2(((j*421)%across)-across/2+32*Mathf.Sin(age*5),(Mathf.Repeat(age,1)-.5f)*(Stage.High+70));
    p.localRotation=Quaternion.Euler(0,0,age*270);yield return null;
   }
  }
@@ -250,36 +250,37 @@ public partial class DreamUI:MonoBehaviour {
   modal=null;
   if(scene=="Game"){if(chase)StairsUI();else Game();return;}
   if(scene=="Main"){Front();return;}
-  Shade(new Color(.045f,.025f,.12f,.42f));Pic("Border",0,0,948,Stage.Area.height/Unit-12);
-  for(int i=0;i<6;i++)Twinkle(new[]{-410,415,-385,392,-300,330}[i],new[]{590,602,-600,-585,505,-505}[i],new[]{30,24,26,34,20,20}[i],i);
+  Shade(new Color(.045f,.025f,.12f,.42f));Pic("Border",0,0,Stage.Wide-12,Stage.Area.height/Unit-12);
+  for(int i=0;i<6;i++)Twinkle(new[]{-410,415,-385,392,-300,330}[i]*By(1,1.38f),new[]{590,602,-600,-585,505,-505}[i]*By(1,.72f),new[]{30,24,26,34,20,20}[i],i);
   string head=scene=="Help"?"操 作 說 明":scene=="Info"?"留 下 名 字":scene=="Level"?"選 擇 夢 境":"恭 喜 通 關";
   if(scene=="Help")Help();else if(scene=="Info")Info();else if(scene=="Level")Level();else Victory();
-  var top=Pic("Ribbon",0,562,620,132);var name=Title(head,-6,48,0,400,top.transform);Come(top,0,0,120);
-  if(name)Come(Btn("回首頁",-573,Home,0,330,false,"IconHome"),.3f,0,-90);
+  var top=Pic("Ribbon",0,By(562,404),620,132);var name=Title(head,-6,48,0,400,top.transform);Come(top,0,0,120);
+  if(name)Come(Btn("回首頁",By(-573,-404),Home,scene=="Level"?By(0,-405):0,By(330,310),false,"IconHome"),.3f,0,-90);
  }
- void Board(){Come(Pic("Panel",0,-6,920,1024),.05f,0,-60);}
+ void Board(){Come(Pic("Panel",0,By(-6,-10),By(920,1190),By(1024,652)),.05f,0,-60);}
  void Front(){
   float low=-Stage.Area.height/Unit/2;
-  Pic("Border",0,0,948,Stage.Area.height/Unit-12);
+  bool tall=Stage.Upright;float x=By(0,-292);
+  Pic("Border",0,0,Stage.Wide-12,Stage.Area.height/Unit-12);
   // Clouds drift past in front of the floating study.
   for(int i=0;i<4;i++){
    var c=Node<Image>(new[]{-420,160,430,-120}[i],0,new[]{420,300,380,260}[i],new[]{188,134,170,116}[i]);Kit.Dress(c,"CloudOne");c.raycastTarget=false;c.color=new Color(1,1,1,new[]{.92f,.62f,.85f,.5f}[i]);
-   c.rectTransform.anchoredPosition=new Vector2(c.rectTransform.anchoredPosition.x,new[]{low+330,-95,low+440,95}[i]);
-   var d=c.gameObject.AddComponent<Drift>();d.travel=new[]{13,-8,18,10}[i];d.range=1500;d.sway=new Vector2(0,7);d.phase=i*2;
+   c.rectTransform.anchoredPosition=new Vector2(c.rectTransform.anchoredPosition.x,(tall?new[]{low+330,-95,low+440,95}:new[]{low+190,-60,low+270,130})[i]);
+   var d=c.gameObject.AddComponent<Drift>();d.travel=new[]{13,-8,18,10}[i];d.range=By(1500,1800);d.sway=new Vector2(0,7);d.phase=i*2;
   }
-  var bank=Pic("CloudBank",0,0,1180,498);bank.rectTransform.anchoredPosition=new Vector2(0,low+6);Float(bank,9,.6f);
-  var logo=Pic("Logo",0,372,880,528);Come(logo,0,0,60,.8f);Float(logo,9,.9f);
-  for(int i=0;i<7;i++)Twinkle(new[]{-392,402,-330,350,-96,120,8}[i],new[]{150,92,-40,-62,214,206,236}[i],new[]{54,44,30,34,24,28,20}[i],i,logo.transform);
+  var bank=Pic("CloudBank",0,0,By(1180,1480),By(498,625));bank.rectTransform.anchoredPosition=new Vector2(0,low+By(6,-90));Float(bank,9,.6f);
+  var logo=Pic("Logo",x,By(372,196),By(880,640),By(528,384));Come(logo,0,0,60,.8f);Float(logo,9,.9f);
+  for(int i=0;i<7;i++)Twinkle(new[]{-392,402,-330,350,-96,120,8}[i]*By(1,.727f),new[]{150,92,-40,-62,214,206,236}[i]*By(1,.727f),new[]{54,44,30,34,24,28,20}[i],i,logo.transform);
   StartCoroutine(Meteor());
-  Come(Btn("開始夢境",-372,()=>Go("Info"),0,560,true,"IconMoon"),.25f,0,-120);Come(Btn("操作說明",-488,()=>Go("Help"),0,560,false,"IconNotes"),.36f,0,-120);
-  var strip=Pic("Plate",0,-590,800,78);Label("找齊殘頁，推理三道鎖。別讓檯燈熄滅。",0,30,0,760,60,strip.transform).color=Cream;Come(strip,.48f,0,-80);
+  Come(Btn("開始夢境",By(-372,-88),()=>Go("Info"),x,By(560,480),true,"IconMoon"),.25f,0,-120);Come(Btn("操作說明",By(-488,-196),()=>Go("Help"),x,By(560,480),false,"IconNotes"),.36f,0,-120);
+  var strip=Pic("Plate",x,By(-590,-304),By(800,600),78);Label("找齊殘頁，推理三道鎖。別讓檯燈熄滅。",0,30,0,By(760,580),60,strip.transform).color=Cream;Come(strip,.48f,0,-80);
  }
  // A shooting star now and then.
  IEnumerator Meteor(){
-  var m=Pic("Glow",0,0,250,9);var t=m.rectTransform;t.SetSiblingIndex(1);t.localRotation=Quaternion.Euler(0,0,28);m.color=new Color(1,.95f,.8f,0);
+  bool tall=Stage.Upright;var m=Pic("Glow",0,0,250,9);var t=m.rectTransform;t.SetSiblingIndex(1);t.localRotation=Quaternion.Euler(0,0,28);m.color=new Color(1,.95f,.8f,0);
   for(int i=0;t;i++){
    yield return new WaitForSecondsRealtime(1.6f+i%3*1.3f);
-   var a=new Vector2(420-i%3*170,560-i%2*140);
+   var a=tall?new Vector2(420-i%3*170,560-i%2*140):new Vector2(610-i%3*190,440-i%2*110);
    for(float u=0;u<1&&t;u+=Time.unscaledDeltaTime*1.5f){t.anchoredPosition=a+new Vector2(-620,-330)*u;m.color=new Color(1,.95f,.8f,Mathf.Sin(u*Mathf.PI));yield return null;}
    if(m)m.color=Color.clear;
   }
@@ -287,61 +288,64 @@ public partial class DreamUI:MonoBehaviour {
  void Help(){
   string[] titles={"從地下室逃出去","第一夜　時鐘","第二夜　書桌","第三夜　門鎖","記憶筆記","夢魘逼近","最後的雲路","走出夢境"};
   string[] tips={"按 F 拿鑰匙和螺絲起子，把椅子拖到風口下。\n爬進風管後按住 W 前進，按 F 拆螺絲。","照片只剩短針。殘頁會告訴你長針多走了幾格。按 F 停針。","殘頁只寫物品之間的關係。推出順序，用數字鍵交換，Enter 確認。","符號藏在房間各處。依殘頁找到兩個，左放時間，右放位置。","兩張殘頁合起來只有一個答案。按 N 翻閱。","燈光變暗，代表它靠近了。走近書桌按 E 點燈，燈油有限。","裂開的雲是捷徑，踩上去很快就會崩落。遠路較慢但安全。","難度、嘗試次數和時間都會記錄。"};
-  Board();Come(Title(titles[page],420,46),.1f,60);
-  var tex=Resources.Load<Texture2D>("Guide"+new[]{24,1,2,3,4,14,26,5}[page]);
-  var frame=Pic("Frame",0,62,512,664);Come(frame,.12f,90);
-  if(tex){var shot=Node<RawImage>(0,0,454,606,frame.transform);shot.texture=tex;shot.raycastTarget=false;shot.transform.SetAsFirstSibling();}
-  Come(Label((Keys.Touch?TouchTips:tips)[page],-338,32,0,770,130),.22f,60);
-  for(int i=0;i<8;i++){var g=Pic("Gem",(i-3.5f)*44,-436,i==page?36:22,i==page?36:22);if(i!=page)g.color=new Color(1,1,1,.4f);else g.gameObject.AddComponent<Drift>().pulse=.14f;}
+  // The upright page stacks title, picture and text. The wide page puts the picture on the left and the rest beside it.
+  bool tall=Stage.Upright;float x=By(0,352);
+  Board();Come(Title(titles[page],By(420,212),By(46,42),x,By(900,430)),.1f,60);
+  var tex=Resources.Load<Texture2D>((tall?"Guide":"GuideWide")+new[]{24,1,2,3,4,14,26,5}[page]);
+  var frame=Pic("Frame",By(0,-212),By(62,-10),By(512,682),By(664,526));Come(frame,.12f,90);
+  if(tex){var shot=Node<RawImage>(0,0,By(454,624),By(606,468),frame.transform);shot.texture=tex;shot.raycastTarget=false;shot.transform.SetAsFirstSibling();}
+  Come(Label(tall?(Keys.Touch?TouchTips:tips)[page]:tips[page].Replace(" ",""),By(-338,46),By(32,30),x,By(770,400),By(130,260)),.22f,60);
+  for(int i=0;i<8;i++){var g=Pic("Gem",x+(i-3.5f)*By(44,40),By(-436,-116),i==page?36:22,i==page?36:22);if(i!=page)g.color=new Color(1,1,1,.4f);else g.gameObject.AddComponent<Drift>().pulse=.14f;}
   void Turn(int by){page+=by;born=Time.unscaledTime;Foley.Play("paper",.4f);Draw();}
-  if(page>0)Round("上一頁","IconNext",-355,62,112,()=>Turn(-1),false,null,true);
-  if(page<7)Round("下一頁","IconNext",355,62,112,()=>Turn(1),true);
+  if(page>0)Round("上一頁","IconNext",By(-355,x-90),By(62,-212),By(112,100),()=>Turn(-1),false,null,true);
+  if(page<7)Round("下一頁","IconNext",By(355,x+90),By(62,-212),By(112,100),()=>Turn(1),true);
  }
  void Info(){
-  Board();
-  var moon=Pic("HeroName",0,264,800,427);Come(moon,.1f,0,70,.86f);Float(moon,7,.8f);
-  Come(Title("你還記得自己的名字嗎？",2,50),.2f,0,-40);
-  Come(Label("請使用暱稱，限 1 至 20 個字元",-64,31),.25f,0,-40).color=Cream;
-  var bg=Pic("Paper",0,-170,770,150);bg.raycastTarget=true;var txt=Ink(Label("",0,40,26,560,90,bg.transform));InputField f=null;
-  var quill=Pic("IconQuill",-292,4,58,58,bg.transform);quill.color=Brown;var nib=quill.gameObject.AddComponent<Drift>();nib.sway=new Vector2(5,3);nib.speed=2.6f;
+  Board();float x=By(0,284);
+  var moon=Pic("HeroName",By(0,-280),By(264,0),By(800,590),By(427,315));Come(moon,.1f,0,70,.86f);Float(moon,7,.8f);
+  Come(Title("你還記得自己的名字嗎？",By(2,204),By(50,46),x,By(900,580)),.2f,0,-40);
+  Come(Label("請使用暱稱，限 1 至 20 個字元",By(-64,138),By(31,28),x,By(900,580)),.25f,0,-40).color=Cream;
+  float line=By(560,400);var bg=Pic("Paper",x,By(-170,32),By(770,560),By(150,136));bg.raycastTarget=true;var txt=Ink(Label("",0,By(40,36),26,line,90,bg.transform));InputField f=null;
+  var quill=Pic("IconQuill",By(-292,-204),4,58,58,bg.transform);quill.color=Brown;var nib=quill.gameObject.AddComponent<Drift>();nib.sway=new Vector2(5,3);nib.speed=2.6f;
   if(Browser.On){
    // Browsers cannot type Chinese into a Unity text box, so the page shows its own.
    txt.text=typed==""?"點這裡輸入暱稱":typed;if(typed=="")txt.color=new Color32(132,100,66,255);
    var open=bg.gameObject.AddComponent<Button>();open.targetGraphic=bg;open.onClick.AddListener(()=>Browser.AskName(typed));
   }else{
-   var hint=Ink(Label("點這裡輸入暱稱",0,36,26,560,90,bg.transform));hint.color=new Color32(132,100,66,255);
+   var hint=Ink(Label("點這裡輸入暱稱",0,36,26,line,90,bg.transform));hint.color=new Color32(132,100,66,255);
    f=bg.gameObject.AddComponent<InputField>();f.targetGraphic=bg;f.textComponent=txt;f.placeholder=hint;f.characterLimit=20;f.customCaretColor=true;f.caretColor=Brown;f.caretWidth=3;f.selectionColor=new Color(.85f,.6f,.25f,.5f);f.text=Name;
   }
   Come(bg,.32f,0,-60);
-  Label("完成後將上傳暱稱、難度、嘗試次數與時間",-278,28).color=new Color(.93f,.86f,.98f,.85f);
-  Come(Btn("確認",-384,()=>{if(Identify(f?f.text:typed))Go("Level");else if(Browser.On)Browser.AskName(typed);else Popup("請填寫有效暱稱（1 至 20 字）。");},0,520,true,"IconCheck"),.4f,0,-60);
+  Label("完成後將上傳暱稱、難度、嘗試次數與時間",By(-278,-76),By(28,26),x,By(900,580)).color=new Color(.93f,.86f,.98f,.85f);
+  Come(Btn("確認",By(-384,-194),()=>{if(Identify(f?f.text:typed))Go("Level");else if(Browser.On)Browser.AskName(typed);else Popup("請填寫有效暱稱（1 至 20 字）。");},x,By(520,460),true,"IconCheck"),.4f,0,-60);
  }
  void Level(){
+  float s=By(1,.81f),tx=By(150,122),tw=By(500,420);
   for(int j=0;j<3;j++){
-   int i=j;var c=new DifficultyConfig((Difficulty)i);var b=Instantiate(template,CurrentLayer);Place((RectTransform)b.transform,0,338-j*282,890,266);
+   int i=j;var c=new DifficultyConfig((Difficulty)i);var b=Instantiate(template,CurrentLayer);Place((RectTransform)b.transform,By(0,(j-1)*180),By(338-j*282,222-j*227),By(890,723),By(266,216));
    Kit.Dress(b.image,"Card"+i);string name=new[]{"簡易","中等","困難"}[i];Hook(b,name,()=>{Begin((Difficulty)i);Go("Basement");});
-   var feel=b.gameObject.AddComponent<Feel>();feel.glow=Pic("Glow",-292,14,360,360,b.transform);feel.glow.color=new Color(1,.88f,.6f,0);feel.lit=.22f;
-   var t=Title(name,64,58,150,500,b.transform);t.color=new[]{new Color(.84f,1,.95f),new Color(1,.91f,.72f),new Color(1,.74f,.5f)}[i];
-   Label(c.N+" 件物品　　"+c.K+" 個符號",2,33,150,500,60,b.transform);
-   var d=Label(new[]{"只有答錯才會驚動夢魘\n每夜可點燈 3 次","150 秒後夢魘抵達\n每夜可點燈 2 次","100 秒後夢魘抵達\n線索寫成謎語"}[i],-64,28,150,500,80,b.transform);d.color=new Color(1,.97f,.9f,.86f);
-   for(int k=0;k<3;k++)Twinkle(new[]{-196,-372,-150}[k],new[]{72,64,8}[k],new[]{34,24,20}[k],k+i*3,b.transform);
+   var feel=b.gameObject.AddComponent<Feel>();feel.glow=Pic("Glow",-292*s,14*s,360*s,360*s,b.transform);feel.glow.color=new Color(1,.88f,.6f,0);feel.lit=.22f;
+   var t=Title(name,By(64,58),By(58,50),tx,tw,b.transform);t.color=new[]{new Color(.84f,1,.95f),new Color(1,.91f,.72f),new Color(1,.74f,.5f)}[i];
+   Label(c.N+" 件物品　　"+c.K+" 個符號",By(2,6),By(33,29),tx,tw,60,b.transform);
+   var d=Label(new[]{"只有答錯才會驚動夢魘\n每夜可點燈 3 次","150 秒後夢魘抵達\n每夜可點燈 2 次","100 秒後夢魘抵達\n線索寫成謎語"}[i],By(-64,-52),By(28,25),tx,tw,80,b.transform);d.color=new Color(1,.97f,.9f,.86f);
+   for(int k=0;k<3;k++)Twinkle(new[]{-196,-372,-150}[k]*s,new[]{72,64,8}[k]*s,new[]{34,24,20}[k],k+i*3,b.transform);
    Come(b,.08f+.1f*j,j%2==0?-240:240);
   }
-  var strip=Pic("Plate",0,-442,800,92);Label("夢境越深，夢魘來得越快。",0,32,0,760,60,strip.transform).color=Cream;Come(strip,.42f,0,-60);
+  var strip=Pic("Plate",By(0,190),By(-442,-404),By(800,720),By(92,84));Label("夢境越深，夢魘來得越快。",0,32,0,680,60,strip.transform).color=Cream;Come(strip,.42f,0,-60);
  }
  void Victory(){
-  Board();
+  Board();bool tall=Stage.Upright;float s=By(1,.68f),left=By(0,-290),right=By(0,292);
   var v=Result.Value;float since=Mathf.Clamp01((Time.unscaledTime-born-.5f)/1.1f);
-  var dawn=Pic("HeroDawn",0,288,848,404);Come(dawn,.1f,0,80);
-  var rays=Pic("Rays",0,-96,760,760,dawn.transform);rays.color=new Color(1,.95f,.7f,.20f);rays.gameObject.AddComponent<Drift>().spin=7;
-  for(int i=0;i<5;i++)Twinkle(new[]{-330,310,-190,205,20}[i],new[]{96,120,140,60,150}[i],new[]{42,50,28,30,34}[i],i,dawn.transform);
-  Come(Title("天亮了，你走出了夢境。",46,46),.25f,0,-30);Come(Label(v.player,-18,36),.3f,0,-30).color=Teal;
+  var dawn=Pic("HeroDawn",left,By(288,104),By(848,570),By(404,272));Come(dawn,.1f,0,80);
+  var rays=Pic("Rays",0,-96*s,760*s,760*s,dawn.transform);rays.color=new Color(1,.95f,.7f,.20f);rays.gameObject.AddComponent<Drift>().spin=7;
+  for(int i=0;i<5;i++)Twinkle(new[]{-330,310,-190,205,20}[i]*s,new[]{96,120,140,60,150}[i]*s,new[]{42,50,28,30,34}[i],i,dawn.transform);
+  Come(Title("天亮了，你走出了夢境。",By(46,-88),By(46,44),left,By(900,560)),.25f,0,-30);Come(Label(v.player,By(-18,-156),36,left,By(900,560)),.3f,0,-30).color=Teal;
   for(int i=0;i<3;i++){
-   var p=Pic("Plate",(i-1)*280,-128,274,158);Pic(new[]{"IconMoon","IconRetry","IconClock"}[i],-78,36,46,46,p.transform);Label(new[]{"難度","嘗試","時間"}[i],36,28,24,150,50,p.transform).color=Cream;
-   var n=Title("",-26,46,0,240,p.transform);StartCoroutine(Count(n,i,v,since));Come(p,.36f+.08f*i,0,-70);
+   var p=tall?Pic("Plate",(i-1)*280,-128,274,158):Pic("Plate",right,218-i*96,530,90);Pic(new[]{"IconMoon","IconRetry","IconClock"}[i],By(-78,-200),By(36,0),46,46,p.transform);Label(new[]{"難度","嘗試","時間"}[i],By(36,0),28,By(24,-116),By(150,100),50,p.transform).color=Cream;
+   var n=Title("",By(-26,0),By(46,42),By(0,86),By(240,300),p.transform);StartCoroutine(Count(n,i,v,since));Come(p,.36f+.08f*i,0,-70);
   }
-  status=Label(record.status,-242,28);status.color=Teal;
-  Come(Btn("查看待處理紀錄",-330,History,0,600,false,"IconNotes"),.55f,0,-60);Come(Btn("重新選關",-442,()=>Go("Level"),0,600,true,"IconRetry"),.62f,0,-60);
+  status=Label(record.status,By(-242,-52),28,right,By(900,560));status.color=Teal;
+  Come(Btn("查看待處理紀錄",By(-330,-132),History,right,By(600,500),false,"IconNotes"),.55f,0,-60);Come(Btn("重新選關",By(-442,-236),()=>Go("Level"),right,By(600,500),true,"IconRetry"),.62f,0,-60);
   for(int i=0;i<40;i++){float size=14+i%4*7;var star=Pic(i%3==0?"Gem":"Sparkle",0,0,size,size);if(i%3!=0)star.color=new Color(1,.88f,.55f,.9f);StartCoroutine(Stardust(star.rectTransform,i));}
  }
  // The numbers run up to the final result.
@@ -384,9 +388,9 @@ public partial class DreamUI:MonoBehaviour {
  void Notebook(){
   if(notes||moving||Run.Busy||leaving||hunt.mode==Hunt.Mode.Return)return;
   Foley.Play("paper");info=false;feedback="";Draw();notes=true;
-  modal=Shade(new Color(.035f,.027f,.057f,.80f)).gameObject;
+  Curtain.Hush();modal=Shade(new Color(.035f,.027f,.057f,.80f)).gameObject;
   var glow=Pic("Glow",0,20,1300,1100);glow.color=new Color(1,.72f,.36f,.20f);glow.gameObject.AddComponent<Drift>().dim=.6f;
-  var spread=Node<RawImage>(0,20,956,760);
+  var spread=Node<RawImage>(0,By(20,54),By(956,1110),By(760,740));
   spread.texture=Resources.Load<Texture2D>("Diary");
   spread.raycastTarget=false;
   int p=(int)Run.Phase-1;
@@ -408,7 +412,7 @@ public partial class DreamUI:MonoBehaviour {
   Write(paper,right,216,39,32,false);
   Write(paper,Run.Open?"門已開鎖":easy?"夢中手記":hard?"殘　夢":"拾　遺",-210,-173,26,true);
   Write(paper,"—  0"+(p+1)+"  —",216,-173,25,true);
-  Btn("合上筆記",-440,()=>{notes=false;ClosePopup();Draw();},0,440,true,"IconNotes");
+  Btn("合上筆記",By(-440,-398),()=>{notes=false;ClosePopup();Draw();},0,440,true,"IconNotes");
   StartCoroutine(Unfold(paper));
  }
  string PageText(int page){
@@ -420,7 +424,7 @@ public partial class DreamUI:MonoBehaviour {
   return (page==0?"時間的符號，在\n":"位置的符號，在\n")+(hard?Riddles.Veiled:Riddles.Places)[spot]+"。";
  }
  void Write(RectTransform page,string value,float x,float y,int size,bool title){
-  var v=Label(value,y,size,x,342,title?70:315,page);
+  var v=Label(value,y*By(1,.97f),size,x*By(1,1.16f),By(342,400),title?70:315,page);
   v.font=titleFont;Destroy(v.GetComponent<Shadow>());v.verticalOverflow=VerticalWrapMode.Truncate;v.resizeTextForBestFit=true;v.resizeTextMinSize=24;v.resizeTextMaxSize=size;
   v.lineSpacing=1.12f;v.color=title?new Color32(126,54,30,255):new Color32(55,36,24,255);
   v.transform.localRotation=Quaternion.Euler(0,0,x<0?1.25f:-.7f);
@@ -457,36 +461,38 @@ public partial class DreamUI:MonoBehaviour {
  void Game(){
   var r=Run;int p=(int)r.Phase,night=Mathf.Clamp(p,1,3)-1;
   int pages=(r.Pages&1)+(r.Pages>>1);bool morePages=pages>hadPages,lessOil=r.Oil!=hadOil;if(morePages)gained=Time.unscaledTime;hadPages=pages;hadOil=r.Oil;
-  Pic("Plate",0,533,934,192);
-  var title=Title("第"+"一二三"[night]+"夜　"+new[]{"時鐘","書桌","門鎖"}[night],586,44,-170,520);title.alignment=TextAnchor.MiddleLeft;
-  var grade=Label(r.Level==Difficulty.Easy?"簡易":r.Level==Difficulty.Normal?"中等":"困難",584,30,-90,110);grade.color=Teal;
-  timer=Label("",533,30,-170,520);timer.alignment=TextAnchor.MiddleLeft;
-  Pips("殘頁","PipScrap",-394,482,pages,2,morePages||Time.unscaledTime-gained<.55f);
-  Pips("燈油","PipOil",-196,482,r.Oil,r.OilMax,false);
+  Pic("Plate",0,By(533,408),By(934,1252),By(192,134));
+  var title=Title("第"+"一二三"[night]+"夜　"+new[]{"時鐘","書桌","門鎖"}[night],By(586,437),By(44,40),By(-170,-330),520);title.alignment=TextAnchor.MiddleLeft;
+  var grade=Label(r.Level==Difficulty.Easy?"簡易":r.Level==Difficulty.Normal?"中等":"困難",By(584,435),By(30,28),By(-90,-270),110);grade.color=Teal;
+  timer=Label("",By(533,386),By(30,28),By(-170,-330),520);timer.alignment=TextAnchor.MiddleLeft;
+  Pips("殘頁","PipScrap",By(-394,-112),By(482,412),pages,2,morePages||Time.unscaledTime-gained<.55f);
+  Pips("燈油","PipOil",By(-196,84),By(482,412),r.Oil,r.OilMax,false);
   if(leaving){
    Block(520);Pic("IconLeave",0,150,96,96).color=Brown;Ink(Title("要離開書房嗎？",62,46));Ink(Label("本局進度不會保存。",0,32));
    Btn("確認放棄",-112,Home,-198,360);Btn("繼續遊戲",-112,()=>{leaving=false;Draw();},198,360,true);return;
   }
   bool key=!Keys.Touch;
   if(!moving){
-   Round("提示","IconHint",176,550,96,()=>{info=!info;feedback="";Draw();},info,key?"提示 H":"提示");
-   Round("筆記","IconNotes",292,550,96,Notebook,false,key?"筆記 N":"筆記");
-   Round("放棄","IconLeave",408,550,96,()=>{leaving=true;Draw();},false,"離開");
+   float ry=By(550,430),rs=By(96,68);
+   Round("提示","IconHint",By(176,362),ry,rs,()=>{info=!info;feedback="";Draw();},info,key?"提示 H":"提示");
+   Round("筆記","IconNotes",By(292,462),ry,rs,Notebook,false,key?"筆記 N":"筆記");
+   Round("放棄","IconLeave",By(408,562),ry,rs,()=>{leaving=true;Draw();},false,"離開");
   }
   string tip=feedback!=""?feedback:info?Hint():r.Open?"門鎖解除了。":!r.HasClue?"房裡散落著兩張殘頁。":Story();
   if(tip!=tipShown){tipShown=tip;tipSince=Time.unscaledTime;}
   tipParts=null;
   if(!Keys.Touch||!study.detail||info||feedback!=""){
-   float tipY=study.detail?388:318;
-   var back=Veil(0,tipY,1000,112,.62f);var line=Label(tip,tipY,33,0,860,100);line.color=info||feedback!=""?new Color(.62f,.95f,.93f):Cream;tipBox=line.rectTransform;
+   float tipY=study.detail?By(388,306):By(318,306);
+   var back=Veil(0,tipY,By(1000,1160),By(112,84),.62f);var line=Label(tip,tipY,33,0,By(860,1080),100);line.color=info||feedback!=""?new Color(.62f,.95f,.93f):Cream;tipBox=line.rectTransform;
    if(!info&&feedback=="")tipParts=new Graphic[]{back,line};
    FadeTip();
   }
   if(!moving&&!study.detail){Controls(false);return;}
   if(r.Open||moving&&!study.detail){
-   if(r.Open){var done=Pic("Plate",0,-540,640,120);Pic("IconCheck",-220,0,58,58,done.transform);Title(new[]{"時間已保存","位置已保存","真正的出口已解鎖"}[night],0,42,34,460,done.transform);}return;
+   if(r.Open){var done=Pic("Plate",0,By(-540,-400),640,120);Pic("IconCheck",-220,0,58,58,done.transform);Title(new[]{"時間已保存","位置已保存","真正的出口已解鎖"}[night],0,42,34,460,done.transform);}return;
   }
   if(!study.Ready)return;
+  if(!Stage.Upright){Bench(p);return;}
   void Leave(float y)=>Round("退後","IconBack",-372,y,100,()=>Focus(false),false,key?"退後 Q":"退後");
   if(p==1){
    Pic("Plate",0,-500,934,250);
@@ -507,6 +513,27 @@ public partial class DreamUI:MonoBehaviour {
    Leave(-526);Btn("確認符號    [ Enter ]",-546,Submit,66,600,true,"IconCheck");
   }
  }
+ // The controls of the three puzzles on the wide page.
+ void Bench(int p){
+  var r=Run;const float low=-417,up=-313;
+  Pic("Plate",0,p==1?-394:-366,1252,p==1?148:224);
+  Btn("退後  Q",p==1?-394:low,()=>Focus(false),-482,232,false,"IconBack");
+  if(p==1){
+   Label(r.HourSet?"短針已固定。等長針走到推算的刻度。":"先停黑色短針，再停藍色長針。",-394,29,-88,520);
+   Btn(r.HourSet?"F    停下長針":"F    停下短針",-394,Stop,396,400,true,"IconHand");
+  }else if(p==2){
+   int n=r.Config.N;float w=Mathf.Min(280,1204f/n);
+   for(int j=0;j<n;j++){int i=j;Btn((i+1)+"  "+names[r.Order[i]],up,()=>Pick(i),w*(i-(n-1)*.5f),w-14,r.Selected==i);}
+   Btn("確認順序    [ Enter ]",low,Submit,130,660,true,"IconCheck");
+  }else{
+   for(int j=0;j<2;j++){
+    int i=j;float x=i*600-300;
+    Label(i==0?"左盤  [ 1 ]":"右盤  [ 2 ]",up,28,x-176,190,50).color=Cream;
+    Round("＜","IconNext",x-32,up,72,()=>Spin(i,-1),false,null,true);Glyph(r.Dial[i],x+56,up);Title(Symbol(r.Dial[i]),up,46,x+122,90);Round("＞","IconNext",x+208,up,72,()=>Spin(i,1));
+   }
+   Btn("確認符號    [ Enter ]",low,Submit,130,660,true,"IconCheck");
+  }
+ }
  void Submit(){
   if(!study.Ready||moving||!Run.Editable||Run.Seized||leaving)return;
   if(Run.Submit())Complete();
@@ -514,7 +541,7 @@ public partial class DreamUI:MonoBehaviour {
  }
  // Pop-ups are written on a sheet of old paper.
  void Block(float high=600){
-  modal=Shade(new Color(.03f,.02f,.07f,.76f)).gameObject;var sheet=Pic("Paper",0,20,880,high);
+  Curtain.Hush();modal=Shade(new Color(.03f,.02f,.07f,.76f)).gameObject;var sheet=Pic("Paper",0,20,880,high);
   var a=sheet.gameObject.AddComponent<Arrive>();a.start=Time.unscaledTime;a.size=.7f;
  }
  void Popup(string msg,Action yes=null,string caption="確定"){

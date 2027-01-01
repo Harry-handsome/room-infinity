@@ -6,13 +6,15 @@
 <title>無限夢境 ROOM ∞</title>
 <link rel="icon" href="icon.png">
 <style>
-/* The game is one upright 960 x 1280 picture. Around it the page shows the same dream, blurred. */
+/* The game is one 1280 x 960 picture, or an upright 960 x 1280 one on a phone. Around it the page shows the same dream, blurred. */
 :root{--cover:url(cover.jpg)}
+:root.phone{--cover:url(cover-phone.jpg)}
 html,body{margin:0;height:100%;overflow:hidden;background:#120D20;color:#F7ECD8;font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;touch-action:none}
 body::before{content:"";position:fixed;inset:-40px;background:var(--cover) center/cover no-repeat;filter:blur(26px) brightness(.42) saturate(1.2)}
 #stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #D9B26A,0 0 70px #05030C}
 canvas{width:100%;height:100%;display:block;outline:none}
 .load{position:absolute;inset:0;background:linear-gradient(#120D2000 52%,#120D20E6 82%),var(--cover) center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:0 6% 9%;text-align:center;transition:opacity .7s}
+:root.phone .load{background-color:#120D20;background-size:auto,100% auto;background-position:center,center 12%}
 .load h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .load p{margin:0;font-size:clamp(15px,2.2vh,20px);line-height:1.6;text-shadow:0 1px 4px #120D20}
 .load .gold{color:#F3B75B}
@@ -33,6 +35,8 @@ input:focus-visible,button:focus-visible{outline:3px solid #72C8CA;outline-offse
 <div class="load" id="load"><h1>無限夢境</h1><p class="gold">ROOM ∞　第一人稱解謎逃脫遊戲</p><div class="bar"><i id="bar"></i></div><p id="note" role="status">正在載入…</p></div></div>
 <form id="ask" hidden><div><label for="nick">你還記得自己的名字嗎？</label><input id="nick" maxlength="20" autocomplete="off" placeholder="請輸入暱稱，1 至 20 個字"><button>確認</button></div></form>
 <script>
+// The game itself uses the same test to pick its phone layout.
+var phone=/Mobile|Android|iP(ad|hone)/.test(navigator.userAgent);document.documentElement.classList.toggle('phone',phone);
 var $=function(id){return document.getElementById(id)},canvas=$('unity-canvas'),store={},game;
 function show(part,text){$('bar').style.width=Math.round(part*100)+'%';if(text)$('note').textContent=text;}
 function fail(why){show(0,'遊戲沒有載入成功。請改用最新版的 Chrome 或 Edge 再開一次。（'+why+'）');}
@@ -63,16 +67,16 @@ async function plain(){
  await script('Build/{{{ LOADER_FILENAME }}}');
  return {dataUrl:'Build/{{{ DATA_FILENAME }}}',frameworkUrl:'Build/{{{ FRAMEWORK_FILENAME }}}',codeUrl:'Build/{{{ CODE_FILENAME }}}'};
 }
-// Computers show the picture at 3:4. A phone held upright uses its whole screen. Either way it is drawn 960 pixels wide.
+// Computers show the picture at 4:3, drawn 1280 pixels wide. A phone held upright uses its whole screen, drawn 960 pixels wide.
 var most=0;
 function fit(){
- var w=innerWidth,h=innerHeight,phone=matchMedia('(pointer:coarse)').matches,cw=Math.min(w,Math.round(h*.75)),ch=phone&&w/h<.75?h:Math.round(cw/.75);
+ var w=innerWidth,h=innerHeight,shape=phone?3/4:4/3,cw=Math.min(w,Math.round(h*shape)),ch=phone&&w/h<shape?h:Math.round(cw/shape);
  $('stage').style.width=cw+'px';$('stage').style.height=ch+'px';
- var r=960/cw;if(most)r=Math.min(r,Math.sqrt(most/(cw*ch)));
+ var r=(phone?960:1280)/cw;if(most)r=Math.min(r,Math.sqrt(most/(cw*ch)));
  if(game)game.Module.devicePixelRatio=r;return r;
 }
 window.roomPixels=function(n){most=n;fit();};
-addEventListener('resize',fit);
+addEventListener('resize',fit);fit();
 async function begin(){
  var packed=true;
  try{await script('game/list.js');}catch(e){packed=false;}
